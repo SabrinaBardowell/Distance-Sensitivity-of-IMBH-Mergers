@@ -8,11 +8,13 @@ import matplotlib as plt
 plt.use('Agg')
 import matplotlib.pyplot as pplt
 import numpy as np
+import pandas as pd
 import math
 import random
 from copy import copy
 import scipy as sp
 from scipy.signal import get_window
+from scipy.stats import truncnorm
 import astropy.units as u
 from astropy.cosmology import Planck13, z_at_value
 from astropy.cosmology import FlatLambdaCDM
@@ -36,38 +38,47 @@ from gwosc.datasets import event_gps
 #Randomized Parameter Arrays
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-N = 10 #this is the number of waveforms and condor jobs
+N = 5 #this is the number of waveforms and condor jobs
    
 #mass variables 
 m1 = np.random.uniform(3, 300, N)
 m2 = np.random.uniform(3, 300, N)
 q = m1 + m2
-ratio = (m1*m2/(q))
+ratio = (m1*m2)
+chirp = q*(m1*m2/q)**(3/5)
+sym_ratio = (m1*m2)/q**2
+redu_mass = (q)/(m1*m2)
 
 #spin variables #?
-chi1 = np.random.normal(0.2, 0.1, N) #this is a gaussian distribution
-chi2 = np.random.normal(0.2, 0.1, N)
 
-chi_theta1 = np.random.normal(0, 0.1, N)
-chi_theta2 = np.random.normal(0, 0.1, N)
-chi_alpha1 = np.random.normal(0, 0.1, N) #?
-chi_alpha2 = np.random.normal(0, 0.1, N)
+chi1 = truncnorm.rvs(0, 1, loc=0.2, size=N)
+chi2 = truncnorm.rvs(0, 1, loc=0.2, size=N)
 
-'''
-def chip(c1, c2, c_theta1, c_theta2, mt):
-	chi_p = np.max(c1*np.sin(c_theta1), ((4*mt + 3)/(4 +3*mt))*mt*c2*np.sin(c_theta2))
-	return chi_p
+chi_theta1 = truncnorm.rvs((-0.5*np.pi), (0.5*np.pi), loc=0.1, size=N)
+chi_theta2 = truncnorm.rvs((-0.5*np.pi), (0.5*np.pi), loc=0.1, size=N)
+chi_alpha1 = truncnorm.rvs((0), (2*np.pi), loc=0.1, size=N)
+chi_alpha2 = truncnorm.rvs((0), (2*np.pi), loc=0.1,size=N)
 
-#chi_p = chip(chi1, chi2, chi_theta1, chi_theta2, q)'''
+s1z= chi1 * np.sin(chi_theta1)
+s1x= chi1 * np.cos(chi_alpha1)
+s1y= chi1 * np.cos(chi_theta1)
+s2z= chi2 * np.sin(chi_theta2)
+s2x= chi2 * np.cos(chi_alpha2)
+s2y= chi2 * np.cos(chi_theta2)
+
+s = [s1z, s1x, s1y, s2z, s2x, s2y]
+for i in range(6):
+    dummy = s[i]
+    for j in range(N):
+        if dummy[j] > (1/(3**0.5)):
+            dummy[j] = (1/(3**0.5)) - 0.00000001
+        if dummy[j] < -(1/(3**0.5)):
+            dummy[j] = (1/(3**0.5)) + 0.00000001
 
 chi_eff = (chi1*np.cos(chi_theta1) + q*chi2*np.cos(chi_theta2)) / (1 + q)
-       
-s1z= chi1 * np.cos(chi_theta1)
-s1x= chi1 * np.cos(chi_alpha1)
-s1y= chi1 * np.sin(chi_theta1)
-s2z= chi2 * np.cos(chi_theta2)
-s2x= chi2 * np.cos(chi_alpha2)
-s2y= chi2 * np.sin(chi_theta2)
+chi_p = np.zeros(N)
+for i in range(N):
+	chi_p[i] = np.max([chi1[i]*np.sin(chi_theta1[i]), ((4*q[i] + 3)/(4 +3*q[i]))*q[i]*chi2[i]*np.sin(chi_theta2[i])])
     
 #orientation/location variables
 dl = np.random.uniform(100, 10000, N) #in Mpc
@@ -87,14 +98,14 @@ dec = np.random.uniform(-0.5*np.pi, 0.5*np.pi, N)
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 #define some arrays/ constant variables
-modes = [[2,2], [3,3], [4,4]]
+modes = [[2,2], [3,2], [3,3], [4,4]]
 
-H1 = bilby.gw.detector.get_empty_interferometer("H1")
+'''H1 = bilby.gw.detector.get_empty_interferometer("H1")
 det_h1 = Detector('H1')
-signal_h1 = det_h1.project_wave(hp, hc,  right_ascension, declination, polarization)
+signal_h1 = det_h1.project_wave(hp, hc,  right_ascension, declination, polarization)'''
 
 
-nets = range(1) #[O3, O4, O5, CE] #? # still unsure of how to implement this before the waveform
+nets = range(2) #[O3, O4, O5, CE] #? # still unsure of how to implement this before the waveform
 delta_t = 1/4096 # inverse sampling rate
 flow = 20 #Hz
 
@@ -148,3 +159,19 @@ for mode in modes:
 #Saving the data?
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 #hdf5 file??? To use for efficieny tables + FAR vs SNR + M1 vs M2
+#use panda to make a csv file
+
+networks= ['O3', 'O4']
+redshifts = np.linspace(0, 1, 3)
+q = np.linspace((1/8), 1, 3)
+AETHER = (len(modes)*len(networks)*len(redshifts)*len(q))
+hp = np.random.randn(4, AETHER)
+
+
+temp = pd.MultiIndex.from_product([modes, nets, z, q])
+haha_imagine = pd.DataFrame(hp, columns=temp)
+haha_imagine_t = haha_imagine.T
+haha_imagine_t
+
+print (df)
+
