@@ -1,0 +1,5 @@
+Issue Log
+
+- The waveforms above 70 solar masses and anti-aligned spin >-0.5 are sparse and are probably outside the sampling space
+    -https://pycbc.org/pycbc/latest/html/banksim.html
+- Waveforms of very low mass systems are undersampled with my delta_f because they are too long
