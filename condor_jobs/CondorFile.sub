@@ -1,0 +1,19 @@
+####################
+# Sabrina Barbaro, summer 2021
+# condor_submit file for IMBH Sensitivity File
+#
+# before submitting: ligo-proxy-init -rfc
+# submit by saying: condor_submit calCheck.L1.submit
+# and keep track with: condor_q -nobatch
+#
+####################
+
+Universe      = vanilla
+Executable    = ~/DistanceSesitivityProject/scripts/WaveformCreation_LargeDataset.py
+
+accounting_group = ligo.sim.o4.cbc.explore.test
+accounting_group_user = sabrina.barbaro
+
+# Set the number of jobs in the Queue to: # H1: 35; L1: 36 (100 64s samples each)
+Queue 2
+
