@@ -27,13 +27,22 @@ from pycbc.waveform import get_td_waveform
 from pycbc.waveform import get_fd_waveform
 from pycbc.detector import Detector
 
+import argparse
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--name")
+opts = parser.parse_args()
+
+print(opts.name)
+
 #Randomized Parameter Arrays
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 N = 3 #this is the number of waveforms and condor jobs
    
 #mass variables 
-q = np.linspace((1/6), 1, 4)
+q = np.linspace((1/6), 1, 3)
 
 mt = np.linspace(50, 250, 1)
 m1 = []
@@ -76,11 +85,10 @@ for i in range(N):
 inc = np.random.uniform(-0.5*np.pi, 0.5*np.pi, N) #theta of orbital plane # only pi radians, right?
 azi = np.random.uniform(0, 2*np.pi, N)
 
-print('fix the sky distributions')
-
 #observation variables
 ra = np.random.uniform(0, 2*np.pi, N)
-dec = np.random.uniform(-0.5*np.pi, 0.5*np.pi, N)
+dec_up = np.random.uniform(-1, 1, N)
+dec = (0.5*np.pi) - np.arccos(dec_up)
 phase = np.random.uniform(0, 2*np.pi, N)
 time_coa = 0
 
@@ -133,10 +141,10 @@ def det_snr(psd, psd_name, hp, tsam, deltt, fl):
 
 #define some arrays/ constant variables
 
-nets = ['O3']#, 'O4', 'O5', 'CE'] #? # still unsure of how to implement this before the waveform
-print('must add networks')
-modes = [{}] #[[2,2], ]
-spins = [False] #, True]
+nets = ['O3'] #, 'O4', 'O5', 'CE'] #? # still unsure of how to implement this before the waveform
+all_modes = [[2,2], [2, -2]]
+modes = [[[2,2]]] #, all_modes]
+spins = [False]#, True]
 
 delta_t = 1/4096 # inverse sampling rate
 flow = 20 #Hz
@@ -241,7 +249,7 @@ for network in nets:
 											distance = dist,
 											delta_t = delta_t,
 											f_lower = flow,
-											mode_array = [mode])
+											mode_array = mode)
 	
 								Lh = total_strain(L1, ra[i], dec[i], phase[i], time_coa, hp, hc)
 								Hh = total_strain(H1, ra[i], dec[i], phase[i], time_coa, hp, hc)
@@ -300,7 +308,7 @@ for network in nets:
 								print(str(mode))
 							except:
 								print('Oh no, we dont have a waveform!')
-								print('The mass values are ' + str(rmass1) + str(rmass2) + ' and the redshift is ' + str(redshift))
+								print('The mass values are ' + str(rmass1) + ' ' + str(rmass2) + ' and the redshift is ' + str(redshift))
 								print('Does that make sense?')
 
 						
@@ -313,5 +321,5 @@ for network in nets:
 
 my_table.remove_rows(slice(0, 3))
 print(my_table)
-astropy.io.ascii.write(my_table, 'Test_LargeTable.csv', format='csv', overwrite=True)
+astropy.io.ascii.write(my_table, 'LargeTable_r1'+str(opts.name)+'.csv', format='csv', overwrite=True)
 
