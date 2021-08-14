@@ -4,6 +4,9 @@
 
 #Imports
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+print('ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh', 'dontignore me', 'use this to speed up ur code: https://docs.astropy.org/en/stable/table/index.html#module-astropy.table', 'go to performance tips')
+
+crashy crashy goes my code 
 
 import numpy as np
 from gwpy.table import Table
@@ -32,19 +35,20 @@ import argparse
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--name")
+parser.add_argument("--iterations")
 opts = parser.parse_args()
 
-print(opts.name)
+#print(type(int(opts.iterations)))
 
 #Randomized Parameter Arrays
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-N = 3 #this is the number of waveforms and condor jobs
+N = int(opts.iterations) #this is the number of waveforms and condor jobs
    
 #mass variables 
-q = np.linspace((1/6), 1, 3)
+q = np.linspace((1/6), 1, 4)
 
-mt = np.linspace(50, 250, 1)
+mt = np.linspace(50, 250, 5)
 m1 = []
 m2 = []
 for masst in range(len(mt)):
@@ -141,10 +145,10 @@ def det_snr(psd, psd_name, hp, tsam, deltt, fl):
 
 #define some arrays/ constant variables
 
-nets = ['O3'] #, 'O4', 'O5', 'CE'] #? # still unsure of how to implement this before the waveform
+nets = ['O3', 'O4', 'O5', 'CE'] #? # still unsure of how to implement this before the waveform
 all_modes = [[2,2], [2, -2]]
-modes = [[[2,2]]] #, all_modes]
-spins = [False]#, True]
+modes = [[[2,2]], all_modes]
+spins = [False, True]
 
 delta_t = 1/4096 # inverse sampling rate
 flow = 20 #Hz
@@ -321,5 +325,5 @@ for network in nets:
 
 my_table.remove_rows(slice(0, 3))
 print(my_table)
-astropy.io.ascii.write(my_table, 'LargeTable_r1'+str(opts.name)+'.csv', format='csv', overwrite=True)
+astropy.io.ascii.write(my_table, 'LargeTable_r2.'+str(opts.name)+'.csv', format='csv', overwrite=True)
 
